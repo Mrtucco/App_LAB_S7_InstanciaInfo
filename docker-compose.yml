@@ -1,0 +1,37 @@
+# docker-compose - App de laboratorio S7 (instancia EC2 + EFS + ALB)
+# frontend (nginx) + backend (Node.js). El backend monta el EFS del host (/mnt/efs).
+#
+# Usa network_mode: host para que el backend alcance el servicio de metadatos de EC2
+# (169.254.169.254) a 1 solo salto y lea el ID/IP/AZ reales de la instancia SIN tener
+# que ajustar el hop limit de IMDSv2. nginx tambien va en host (escucha el puerto 80
+# del host) y hace proxy al backend por 127.0.0.1:3000.
+# NOTA: host network funciona en Linux (las instancias EC2 Amazon Linux). Para probar
+# en tu PC usa docker-compose.local-test.yml (red bridge).
+
+services:
+  backend:
+    build: ./backend
+    network_mode: host
+    environment:
+      PORT: 3000
+      EFS_PATH: /mnt/efs
+      # Variables de SIMULACION: SOLO se usan como respaldo si el backend NO logra leer
+      # el metadata real de EC2. En la instancia EC2 real se ignoran (se leen los datos reales).
+      SIM_INSTANCE_ID: ${SIM_INSTANCE_ID:-i-local-0001}
+      SIM_PRIVATE_IP: ${SIM_PRIVATE_IP:-10.0.0.10}
+      SIM_PUBLIC_IP: ${SIM_PUBLIC_IP:-198.51.100.10}
+      SIM_AZ: ${SIM_AZ:-us-east-1a}
+    volumes:
+      # Monta el EFS del host (montado en /mnt/efs en la instancia EC2) dentro del contenedor.
+      - /mnt/efs:/mnt/efs
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    network_mode: host
+    environment:
+      # Con host network, nginx llega al backend por el localhost del host.
+      BACKEND_UPSTREAM: 127.0.0.1:3000
+    depends_on:
+      - backend
+    restart: unless-stopped

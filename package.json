@@ -1,0 +1,11 @@
+{
+  "name": "s7-instancia-info-efs",
+  "version": "1.0.0",
+  "description": "App de laboratorio S7 - muestra datos de la instancia EC2 y registra en EFS compartido - CDY2201",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}

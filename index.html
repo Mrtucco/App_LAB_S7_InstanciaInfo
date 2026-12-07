@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio S7 - Instancia EC2, EFS y ALB</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Laboratorio S7 · Escalabilidad en la nube</h1>
+    <p>EFS compartido + Balanceador de carga (ALB) · CDY2201</p>
+  </header>
+
+  <main>
+    <section class="tarjeta destacada">
+      <h2>
+        <svg class="ico ico-ec2" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff9900" d="M3 3h18v18H3z"/><path fill="#232f3e" d="M6 6h12v12H6z"/><path fill="#ff9900" d="M8.5 8.5h7v7h-7z"/><path fill="#232f3e" d="M10.5 10.5h3v3h-3z"/><path fill="#ff9900" d="M1.5 9h2v6h-2zM20.5 9h2v6h-2zM9 1.5h6v2H9zM9 20.5h6v2H9z"/></svg>
+        Estás accediendo a esta instancia EC2:
+      </h2>
+      <table class="datos">
+        <tr><th>Nombre de instancia</th><td id="nombreInstancia">cargando...</td></tr>
+        <tr><th>ID de instancia</th><td id="instanceId">cargando...</td></tr>
+        <tr><th>IP pública</th><td id="publicIp">cargando...</td></tr>
+        <tr><th>IP privada</th><td id="privateIp">cargando...</td></tr>
+        <tr><th>Zona de disponibilidad</th><td id="az">cargando...</td></tr>
+        <tr><th>Hostname</th><td id="hostname">cargando...</td></tr>
+        <tr><th>Sistema operativo</th><td><span class="so-cell"><svg class="ico ico-tux" viewBox="0 0 32 32" aria-hidden="true"><path fill="#000" d="M16 2c-3.3 0-5.5 2.6-5.5 6 0 1.9.3 3 .3 4.3 0 1.3-1.3 2.4-2.6 4.6C6.6 19.6 5 22.4 5 24.6c0 1.6 1 2.4 2.3 2.9 1.1.4 1.4.4 1.8 1.2.3.6.9 1.3 2 1.3.9 0 1.6-.4 2-.9.9.2 1.9.3 2.9.3s2-.1 2.9-.3c.4.5 1.1.9 2 .9 1.1 0 1.7-.7 2-1.3.4-.8.7-.8 1.8-1.2 1.3-.5 2.3-1.3 2.3-2.9 0-2.2-1.6-5-3.2-7.7-1.3-2.2-2.6-3.3-2.6-4.6 0-1.3.3-2.4.3-4.3 0-3.4-2.2-6-5.5-6z"/><ellipse cx="13" cy="9" rx="1.6" ry="2.1" fill="#fff"/><ellipse cx="19" cy="9" rx="1.6" ry="2.1" fill="#fff"/><circle cx="13.3" cy="9.4" r="1" fill="#000"/><circle cx="18.7" cy="9.4" r="1" fill="#000"/><path fill="#ffb915" d="M16 10.3c-1.3 0-2.4.9-2.4 1.6 0 .5 1 1.1 2.4 1.1s2.4-.6 2.4-1.1c0-.7-1.1-1.6-2.4-1.6z"/><path fill="#ffb915" d="M11 24c1.3 2 3 3 5 3s3.7-1 5-3c-1.4-1.1-3.1-1.7-5-1.7S12.4 22.9 11 24z"/></svg><span id="so">cargando...</span></span></td></tr>
+      </table>
+      <p class="ayuda">Actualiza la página (o entra por el DNS del balanceador) para ver cómo el ALB te dirige a distintas instancias.</p>
+      <button id="btn-refrescar" class="secundario">Actualizar datos de la instancia</button>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Generar reporte en el EFS compartido</h2>
+      <p>Al pulsar el botón, esta instancia crea un <strong>archivo de reporte</strong> dentro del EFS montado en <code>/mnt/efs</code>, con los <strong>datos de esta instancia</strong> (ID, IP pública, IP privada y zona) y la <strong>fecha/hora</strong> de generación. Cada clic (y cada instancia) genera un archivo distinto: <code>reporte_&lt;id-instancia&gt;_&lt;fecha&gt;.txt</code>. Como el EFS es compartido, el archivo será visible desde todas las instancias.</p>
+      <button id="btn-registro">Generar registro en EFS</button>
+      <p class="mensaje" id="mensaje-registro"></p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Archivos de reporte en el EFS</h2>
+      <p>Estos son los archivos de reporte guardados en el EFS. Deberían verse los mismos desde cualquier instancia EC2 (accede por distintas IP públicas y compáralos): verás los reportes generados por todas las instancias, confirmando que el almacenamiento es compartido.</p>
+      <button id="btn-listar" class="secundario">Listar registros del EFS</button>
+      <p class="ayuda" id="ruta-efs"></p>
+      <pre id="lista-registros">Presiona "Listar registros del EFS" para ver los archivos de reporte.</pre>
+    </section>
+  </main>
+
+  <footer class="pie-firma">
+    <p>Introducción al Cloud Computing (CDY2201)</p>
+    <p>Creado por Ignacio Pastenet · DuocUC · Campus Virtual</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

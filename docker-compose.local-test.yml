@@ -1,0 +1,24 @@
+# SOLO PARA PRUEBA LOCAL (no usar en AWS).
+# Monta una carpeta local ./efs-local como si fuera el EFS (/mnt/efs),
+# y define datos simulados de instancia. En AWS se usa docker-compose.yml.
+services:
+  backend:
+    build: ./backend
+    environment:
+      PORT: 3000
+      EFS_PATH: /mnt/efs
+      SIM_INSTANCE_ID: i-simulada-AAAA
+      SIM_PRIVATE_IP: 10.0.1.21
+      SIM_PUBLIC_IP: 203.0.113.21
+      SIM_AZ: us-east-1a
+    volumes:
+      - ./efs-local:/mnt/efs
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
